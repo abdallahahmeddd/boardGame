@@ -3,8 +3,6 @@
 #include <iostream>
 #include <limits>
 
-// ==================== XOBoard ====================
-
 XOBoard::XOBoard()
     : bgf::Board<char>(3, 3, BLANK) {
 }
@@ -72,8 +70,6 @@ std::vector<bgf::Move<char>> XOBoard::get_valid_moves(char symbol) const {
     return moves;
 }
 
-// ==================== XOMinimaxPlayer ====================
-
 XOMinimaxPlayer::XOMinimaxPlayer(std::string name, char symbol)
     : bgf::Player<char>(std::move(name), symbol, bgf::PlayerType::AI) {
 }
@@ -136,8 +132,6 @@ std::optional<bgf::Move<char>> XOMinimaxPlayer::choose_move() {
 
     return best_move;
 }
-
-// ==================== XOConsoleUI ====================
 
 XOConsoleUI::XOConsoleUI()
     : bgf::ConsoleUI<char>(3) {

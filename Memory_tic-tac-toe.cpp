@@ -37,20 +37,18 @@ std::vector<std::vector<char>> MemoryBoard::get_display_matrix() const {
 }
 bool MemoryBoard::is_win(const bgf::Player<char>& player) const {
     char sym = player.get_symbol();
-    for (int i = 0; i < rows; ++i) {
-        for (int j = 0; j < columns; ++j) {
-            if (board[i][0] == sym && board[i][1] == sym && board[i][2] == sym || board[0][j] == sym && board[1][j] == sym && board[2][j] == sym || board[0][0] == sym && board[1][1] == sym && board[2][2] == sym || board[0][2] == sym && board[1][1] == sym && board[2][0] == sym)
-                return true;
+    for (int i = 0; i < 3; ++i) {
+        if ((board[i][0] == sym && board[i][1] == sym && board[i][2] == sym) ||
+            (board[0][i] == sym && board[1][i] == sym && board[2][i] == sym)) {
+            return true;
         }
     }
-    return false;
-
+    return (board[0][0] == sym && board[1][1] == sym && board[2][2] == sym) ||
+        (board[0][2] == sym && board[1][1] == sym && board[2][0] == sym);
 }
 
 bool MemoryBoard::is_draw(const bgf::Player<char>& player) const {
-    if (n_moves >= rows * columns && !is_win(player))
-        return true;
-    return false;
+    return n_moves >= rows * columns && !is_win(player);
 }
 
 MemoryConsoleUI::MemoryConsoleUI() : bgf::ConsoleUI<char>(3) {}
@@ -101,4 +99,13 @@ std::vector<bgf::Move<char>> MemoryBoard::get_valid_moves(char symbol) const {
         }
     }
     return moves;
+}
+
+void play_memory() {
+    auto ui = std::make_shared<MemoryConsoleUI>();
+    auto board = std::make_shared<MemoryBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
 }

@@ -4,13 +4,11 @@
 #include <array>
 #include <memory>
 #include <optional>
-#include <set>
 #include <string>
 #include <vector>
 
 class NumericalBoard : public bgf::Board<int> {
-private:
-    std::set<int> used_numbers; // Track which numbers have been used
+    bool used[10];
 
 public:
     NumericalBoard();
@@ -34,5 +32,4 @@ public:
     std::optional<bgf::Move<int>> get_human_move(const bgf::Player<int>& player) override;
 };
 
-// Ready-to-call function for main.cpp menu integration
 void play_numerical();
