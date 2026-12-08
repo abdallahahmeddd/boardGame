@@ -2,31 +2,37 @@
 #include <iostream>
 #include <limits>
 
+//  NumericalBoard 
+
 NumericalBoard::NumericalBoard()
-    : bgf::Board<int>(3, 3, 0) {
+    : bgf::Board<int>(3, 3, 0) { // 0 means empty cell
     for (int i = 0; i < 10; i++) {
-        used[i] = false;
+        used_numbers[i] = false;
     }
 }
 
+// Put the number in the cell if the move is valid
 bool NumericalBoard::update_board(const bgf::Move<int>& move) {
     int x = move.get_x();
     int y = move.get_y();
-    int num = move.get_symbol();
+    int num = move.get_symbol(); // the symbol of the move is the number itself
 
+    // cell must be inside the board and empty
     if (!in_bounds(x, y) || board[x][y] != 0) {
         return false;
     }
-    if (num < 1 || num > 9 || used[num]) {
+    // number must be 1-9 and not used before
+    if (num < 1 || num > 9 || used_numbers[num]) {
         return false;
     }
 
     board[x][y] = num;
-    used[num] = true;
+    used_numbers[num] = true;
     n_moves++;
     return true;
 }
 
+// Remove the number from the cell (used by AI and the copy of the board)
 bool NumericalBoard::undo_move(const bgf::Move<int>& move) {
     int x = move.get_x();
     int y = move.get_y();
@@ -37,18 +43,22 @@ bool NumericalBoard::undo_move(const bgf::Move<int>& move) {
     }
 
     board[x][y] = 0;
-    used[num] = false;
+    used_numbers[num] = false;
     n_moves--;
     return true;
 }
 
+// Win if any full row, column or diagonal sums to 15
+// (the player is not used because the engine checks after every move)
 bool NumericalBoard::is_win(const bgf::Player<int>& player) const {
     for (int i = 0; i < 3; i++) {
+        // row i
         if (board[i][0] != 0 && board[i][1] != 0 && board[i][2] != 0) {
             if (board[i][0] + board[i][1] + board[i][2] == 15) {
                 return true;
             }
         }
+        // column i
         if (board[0][i] != 0 && board[1][i] != 0 && board[2][i] != 0) {
             if (board[0][i] + board[1][i] + board[2][i] == 15) {
                 return true;
@@ -56,11 +66,13 @@ bool NumericalBoard::is_win(const bgf::Player<int>& player) const {
         }
     }
 
+    // main diagonal
     if (board[0][0] != 0 && board[1][1] != 0 && board[2][2] != 0) {
         if (board[0][0] + board[1][1] + board[2][2] == 15) {
             return true;
         }
     }
+    // other diagonal
     if (board[0][2] != 0 && board[1][1] != 0 && board[2][0] != 0) {
         if (board[0][2] + board[1][1] + board[2][0] == 15) {
             return true;
@@ -70,24 +82,28 @@ bool NumericalBoard::is_win(const bgf::Player<int>& player) const {
     return false;
 }
 
+// Draw when the board is full and nobody won
 bool NumericalBoard::is_draw(const bgf::Player<int>& player) const {
     return n_moves == 9 && !is_win(player);
 }
 
+// Make a copy of the board
 std::unique_ptr<bgf::Board<int>> NumericalBoard::clone() const {
     return std::make_unique<NumericalBoard>(*this);
 }
 
+// symbol 1 = odd player, symbol 2 = even player
+// returns every (empty cell, unused number) pair for that player
 std::vector<bgf::Move<int>> NumericalBoard::get_valid_moves(int symbol) const {
     std::vector<bgf::Move<int>> moves;
 
-    int start = 2;
+    int first_num = 2;
     if (symbol == 1) {
-        start = 1;
+        first_num = 1;
     }
 
-    for (int num = start; num <= 9; num += 2) {
-        if (used[num]) {
+    for (int num = first_num; num <= 9; num += 2) {
+        if (used_numbers[num]) {
             continue;
         }
         for (int i = 0; i < rows; i++) {
@@ -106,13 +122,17 @@ bool NumericalBoard::is_number_used(int num) const {
     if (num < 1 || num > 9) {
         return true;
     }
-    return used[num];
+    return used_numbers[num];
 }
+
+//  NumericalConsoleUI 
 
 NumericalConsoleUI::NumericalConsoleUI()
     : bgf::ConsoleUI<int>(3) {
 }
 
+// Ask for the name and type of both players
+// Player 1 has symbol 1 (odd numbers), Player 2 has symbol 2 (even numbers)
 std::array<std::shared_ptr<bgf::Player<int>>, 2> NumericalConsoleUI::setup_players() {
     std::array<std::shared_ptr<bgf::Player<int>>, 2> players;
 
@@ -149,18 +169,20 @@ std::array<std::shared_ptr<bgf::Player<int>>, 2> NumericalConsoleUI::setup_playe
     return players;
 }
 
+// Read row, column and number from the human player
 std::optional<bgf::Move<int>> NumericalConsoleUI::get_human_move(const bgf::Player<int>& player) {
-    const NumericalBoard* b = dynamic_cast<const NumericalBoard*>(player.get_board_ptr());
-    int parity = player.get_symbol();
+    const NumericalBoard* num_board = dynamic_cast<const NumericalBoard*>(player.get_board_ptr());
+    int player_symbol = player.get_symbol();
 
-    int start = 2;
-    if (parity == 1) {
-        start = 1;
+    int first_num = 2;
+    if (player_symbol == 1) {
+        first_num = 1;
     }
 
+    // show the numbers that this player can still use
     std::cout << "\n" << player.get_name() << ", available numbers: ";
-    for (int n = start; n <= 9; n += 2) {
-        if (b == nullptr || !b->is_number_used(n)) {
+    for (int n = first_num; n <= 9; n += 2) {
+        if (num_board == nullptr || !num_board->is_number_used(n)) {
             std::cout << n << " ";
         }
     }
@@ -170,16 +192,19 @@ std::optional<bgf::Move<int>> NumericalConsoleUI::get_human_move(const bgf::Play
     if (!(std::cin >> x >> y >> num)) {
         std::cin.clear();
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        return std::nullopt;
+        return std::nullopt; // engine will ask again
     }
 
-    if (num < 1 || num > 9 || num % 2 != parity % 2) {
+    // the number must be odd for player 1 and even for player 2
+    if (num < 1 || num > 9 || num % 2 != player_symbol % 2) {
         std::cout << "This number is not yours!\n";
         return std::nullopt;
     }
 
     return bgf::Move<int>(x, y, num);
 }
+
+//  Menu entry 
 
 void play_numerical() {
     auto ui = std::make_shared<NumericalConsoleUI>();
