@@ -7,8 +7,10 @@
 #include <string>
 #include <vector>
 
+// Board for Numerical Tic-Tac-Toe (3x3, make a line that sums to 15)
 class NumericalBoard : public bgf::Board<int> {
-    bool used[10];
+private:
+    bool used_numbers[10]; // used_numbers[n] is true if number n is already on the board
 
 public:
     NumericalBoard();
@@ -24,6 +26,7 @@ public:
     bool is_number_used(int num) const;
 };
 
+// Console UI: player setup and reading the human move
 class NumericalConsoleUI : public bgf::ConsoleUI<int> {
 public:
     NumericalConsoleUI();
@@ -32,4 +35,5 @@ public:
     std::optional<bgf::Move<int>> get_human_move(const bgf::Player<int>& player) override;
 };
 
+// Called from the menu in main.cpp
 void play_numerical();
