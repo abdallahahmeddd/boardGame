@@ -1,5 +1,4 @@
 #include "BoardGame_Framework.h"
-#include "XO_Game.h"
 #include "SUS_Game.h"
 #include "FourInARow_Game.h"
 #include "5by5_tic-tac-toe.h"
@@ -13,15 +12,6 @@
 #include <iostream>
 #include <limits>
 #include <memory>
-
-void play_xo() {
-    auto ui = std::make_shared<XOConsoleUI>();
-    auto board = std::make_shared<XOBoard>();
-    auto players = ui->setup_players();
-
-    bgf::GameEngine<char> game(board, players, ui);
-    game.run();
-}
 
 void play_sus() {
     auto ui = std::make_shared<SUS_UI>();
@@ -110,9 +100,6 @@ void run_menu() {
             break;
         case 10:
             play_memory();
-            break;
-        case 11:
-            play_xo();
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";
