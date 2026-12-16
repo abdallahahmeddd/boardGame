@@ -57,7 +57,6 @@ void run_menu() {
             << "8.  Numerical Tic-Tac-Toe\n"
             << "9.  Infinity Tic-Tac-Toe\n"
             << "10. Memory Tic-Tac-Toe\n"
-            << "11. Classic X-O (3x3)\n"
             << "0.  Exit\n"
             << "Choose a game: ";
 
