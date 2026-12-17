@@ -4,6 +4,7 @@
 #include "5by5_tic-tac-toe.h"
 #include "Word_tic-tac-toe.h"
 #include "Misere_tictactoe.h"
+#include "Diamond_tictactoe.h"
 #include "FourByFour_Game.h"
 #include "Pyramid_Game.h"
 #include "Numerical_Game.h"
@@ -41,6 +42,15 @@ void play_misere() {
     game.run();
 }
 
+void play_diamond() {
+    auto ui = std::make_shared<DiamondConsoleUI>();
+    auto board = std::make_shared<DiamondBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
 void run_menu() {
     while (true) {
         std::cout
@@ -52,11 +62,12 @@ void run_menu() {
             << "3.  5x5 Tic-Tac-Toe\n"
             << "4.  Word Tic-Tac-Toe\n"
             << "5.  Misere Tic-Tac-Toe\n"
-            << "6.  4x4 Tic-Tac-Toe\n"
-            << "7.  Pyramid Tic-Tac-Toe\n"
-            << "8.  Numerical Tic-Tac-Toe\n"
-            << "9.  Infinity Tic-Tac-Toe\n"
-            << "10. Memory Tic-Tac-Toe\n"
+            << "6.  Diamond Tic-Tac-Toe\n"
+            << "7.  4x4 Tic-Tac-Toe\n"
+            << "8.  Pyramid Tic-Tac-Toe\n"
+            << "9.  Numerical Tic-Tac-Toe\n"
+            << "10. Infinity Tic-Tac-Toe\n"
+            << "11. Memory Tic-Tac-Toe\n"
             << "0.  Exit\n"
             << "Choose a game: ";
 
@@ -86,18 +97,21 @@ void run_menu() {
             play_misere();
             break;
         case 6:
-            play_four();
+            play_diamond();
             break;
         case 7:
-            play_pyramid();
+            play_four();
             break;
         case 8:
-            play_numerical();
+            play_pyramid();
             break;
         case 9:
-            play_infinity();
+            play_numerical();
             break;
         case 10:
+            play_infinity();
+            break;
+        case 11:
             play_memory();
             break;
         default:
