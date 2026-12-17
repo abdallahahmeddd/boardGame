@@ -21,6 +21,8 @@ add_executable(untitled4 main.cpp
         FourByFour_Game.h
         Pyramid_Game.cpp
         Pyramid_Game.h
+        Diamond_tictactoe.cpp
+        Diamond_tictactoe.h
         Numerical_Game.cpp
         Numerical_Game.h
         Infinity_Game.cpp
